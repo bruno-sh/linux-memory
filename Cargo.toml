@@ -1,8 +1,8 @@
 [package]
 name = "linux-memory"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
-license = "AGPL-3.0-only"
+license = "MIT"
 description = "A minimalist and simple library focused on memory management for Linux processes."
 repository = "https://github.com/bruno-sh/linux-memory"
 readme = "README.md"
