@@ -1,5 +1,5 @@
 mod errors;
-mod memory;
+mod process;
 
 pub use errors::LibraryError;
-pub use memory::Memory;
+pub use process::Process;

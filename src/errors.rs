@@ -1,7 +1,10 @@
 #[derive(Debug)]
 pub enum LibraryError {
-    InvalidProcess(String),
-    UnknownModule(String),
+    /// Process was not found in the virtual filesystem
+    ProcessNotFound,
+    /// Module was not found in the maps of the process
+    ModuleNotFound,
+    /// Generic I/O errors, mainly memory/write
     IOError(String),
 }
 

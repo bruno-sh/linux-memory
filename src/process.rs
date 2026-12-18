@@ -4,39 +4,51 @@ use std::path::{Path, PathBuf};
 
 use crate::LibraryError;
 
-pub struct Memory {
+/// Contains process path and the memory file descriptor
+pub struct Process {
     path: PathBuf,
+    /// Memory file descriptor
     file: File,
 }
 
-impl Memory {
+impl Process {
+    /// Returns the desired process with the provided id.
+    ///
+    /// ```rust
+    /// use linux_memory::{Process, LibraryError};
+    /// let process: Result<Process, LibraryError> = Process::with_id(1234);
+    /// ```
     pub fn with_id(id: u32) -> Result<Self, LibraryError> {
-        let memory_path = format!("/proc/{}/mem", id);
-        let memory_path = Path::new(&memory_path);
+        let process_path = format!("/proc/{}/mem", id);
+        let process_path = Path::new(&process_path);
 
-        if !memory_path.exists() {
-            return Err(LibraryError::InvalidProcess(
-                "could not find memory file, process might not exist".to_string(),
-            ));
+        if !process_path.exists() {
+            return Err(LibraryError::ProcessNotFound);
         }
 
         let mut options = OpenOptions::new();
         options.read(true);
         options.write(true);
 
-        let file = options.open(&memory_path)?;
+        let file = options.open(&process_path)?;
 
-        let mut memory_path = memory_path.to_path_buf();
-        memory_path.pop();
+        let mut process_path = process_path.to_path_buf();
+        process_path.pop();
 
-        let memory = Memory {
-            path: memory_path,
+        let process = Process {
+            path: process_path,
             file: file,
         };
 
-        return Ok(memory);
+        return Ok(process);
     }
 
+    /// Returns the first process with the provided name.
+    ///
+    /// ```rust
+    /// use linux_memory::{Process, LibraryError};
+    /// let process: Result<Process, LibraryError> = Process::with_name("example.x86_64");
+    /// ```
     pub fn with_name(name: &str) -> Result<Self, LibraryError> {
         let processes = format!("/proc/");
         let processes = Path::new(&processes);
@@ -61,32 +73,37 @@ impl Memory {
 
             // comm is truncated to 15 bytes + null character byte + new line
             if name.starts_with(&process_name.trim()) {
-                let memory_path = entry.path().join("mem");
-                let memory_path = Path::new(&memory_path);
+                let process_path = entry.path().join("mem");
+                let process_path = Path::new(&process_path);
 
                 let mut options = OpenOptions::new();
                 options.read(true);
                 options.write(true);
 
-                let file = options.open(&memory_path)?;
+                let file = options.open(&process_path)?;
 
-                let mut memory_path = memory_path.to_path_buf();
-                memory_path.pop();
+                let mut process_path = process_path.to_path_buf();
+                process_path.pop();
 
-                let memory = Memory {
-                    path: memory_path,
+                let process = Process {
+                    path: process_path,
                     file: file,
                 };
 
-                return Ok(memory);
+                return Ok(process);
             }
         }
 
-        return Err(LibraryError::InvalidProcess(
-            "could not find memory file by name, process might not exist".to_string(),
-        ));
+        Err(LibraryError::ProcessNotFound)
     }
 
+    /// Returns the module address with the provided name.
+    ///
+    /// ```rust
+    /// use linux_memory::{Process, LibraryError};
+    /// let process = Process::with_name("example.x86_64")?;
+    /// let address = process.module("module.so")?;
+    /// ```
     pub fn module(&self, name: &str) -> Result<u64, LibraryError> {
         let maps = self.path.join("maps");
         let maps = File::open(maps)?;
@@ -94,15 +111,12 @@ impl Memory {
         for line in BufReader::new(maps).lines() {
             let line = line?;
             if line.ends_with(name) {
-                let mut parts = line.split('-'); // “We don't break userspace!”
+                let mut parts = line.split('-');
                 if let Some(address) = parts.next() {
                     let address: u64 = match u64::from_str_radix(address, 16) {
                         Ok(a) => a,
-                        Err(e) => {
-                            return Err(LibraryError::UnknownModule(format!(
-                                "could not parse maps address to u64 ({})",
-                                e.to_string()
-                            )));
+                        Err(_) => {
+                            continue;
                         }
                     };
 
@@ -111,12 +125,16 @@ impl Memory {
             }
         }
 
-        return Err(LibraryError::UnknownModule(format!(
-            "could not find \"{}\" module address",
-            name
-        )));
+        Err(LibraryError::ModuleNotFound)
     }
 
+    /// Writes the provided value to the memory address
+    ///
+    /// ```rust
+    /// use linux_memory::{Process, LibraryError};
+    /// let mut process = Process::with_name("example.x86_64")?;
+    /// process.write(0x1A, 0xFFFFFF)?;
+    /// ```
     pub fn write<T: Default + Copy>(&mut self, value: T, address: u64) -> Result<(), LibraryError> {
         let mut value: T = value;
         let slice = unsafe {
@@ -126,9 +144,16 @@ impl Memory {
         self.file.seek(std::io::SeekFrom::Start(address))?;
         self.file.write_all(slice)?;
 
-        return Ok(());
+        Ok(())
     }
 
+    /// Reads the provided type of the memory address
+    ///
+    /// ```rust
+    /// use linux_memory::{Process, LibraryError};
+    /// let mut process = Process::with_name("example.x86_64")?;
+    /// let value: i32 = process.read(0xFFFFFF)?;
+    /// ```
     pub fn read<T: Default + Copy>(&mut self, address: u64) -> Result<T, LibraryError> {
         let mut buf: T = Default::default();
         let slice = unsafe {
@@ -138,6 +163,6 @@ impl Memory {
         self.file.seek(std::io::SeekFrom::Start(address))?;
         self.file.read_exact(slice)?;
 
-        return Ok(buf);
+        Ok(buf)
     }
 }
