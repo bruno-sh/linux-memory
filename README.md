@@ -10,37 +10,24 @@ You can use the package manager [Cargo](https://doc.rust-lang.org/cargo/) to ins
 You can also copy the newest version number from [crates.io](https://crates.io/crates/linux-memory) and paste into your Cargo.toml file.
 
 ## Getting Started
-The best way to start is to follow this example step by step.
-The demo example I will use as an example here is a program that gets a running process and obtains a specified module address.
-
-First, you need to get the process using `Process::with_name`, which will provide the main functions:
+The best way to start is to follow this step-by-step example.
+The demo example I'm going to use here is a program that gets a process handler with the process name and gets a specified module address and then prints that module address.
 
 > [!WARNING]
-> It is not recommended to use unwrap in your actual code, you may need/want to deal with errors with [LibraryError](https://docs.rs/linux-memory/latest/linux-memory/enum.LibraryError.html).
+> It is not recommended to use unwrap in your actual code, you may need/want to deal with errors with [LibraryError](https://docs.rs/linux-memory/latest/linux_memory/enum.LibraryError.html).
 
 ```rust
-use linux_memory::Process;
+use linux_memory::Process; // imports the process struct
 
 fn main() {
-    let example = Process::with_name("example.x86_64").unwrap();
+    let example = Process::with_name("example.x86_64").unwrap(); // gets the process hander
+    let address = example.module("module.so").unwrap(); // gets the module's address
+
+    println!("The 'module.so' address is: {address}"); // prints the module address
 }
 ```
 
-However, this does absolutely nothing but give you an exit code of 0 or 1.
-Once the process is ready, you can use the [module function](https://docs.rs/linux-memory/latest/linux-memory/struct.Process.html#method.module) to get the module's address.
-
-```rust
-use linux_memory::Process;
-
-fn main() {
-    let example = Process::with_name("example.x86_64").unwrap();
-    let address = example.module("module.so").unwrap();
-
-    println!("The 'module.so' address is: {address}");
-}
-```
-
-That's not all, you should continue, making your prototypes yourself by reading the [documentation](https://docs.rs/linux-memory/latest/linux-memory/).
+That's not all, you should continue, making your prototypes yourself by reading the [documentation](https://docs.rs/linux-memory/latest/linux_memory/).
 
 ## Contributing
 1. No LLM-generated contributions. (including code, documentation, and text)
