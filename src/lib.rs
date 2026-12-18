@@ -6,7 +6,6 @@ A minimalist and simple library focused on memory management for Linux processes
 
 ## Installation
 
-> [!IMPORTANT]
 > This library is considered complete for me, but it will continue to receive maintenance and new features that I find necessary or at least minimally interesting.
 
 You can use the package manager [Cargo](https://doc.rust-lang.org/cargo/) to install [linux-memory](https://github.com/bruno-sh/linux-memory).
@@ -16,7 +15,6 @@ You can also copy the newest version number from [crates.io](https://crates.io/c
 The best way to start is to follow this step-by-step example.
 The demo example I'm going to use here is a program that gets a process handler with the process name and gets a specified module address and then prints that module address.
 
-> [!WARNING]
 > It is not recommended to use unwrap in your actual code, you may need/want to deal with errors with [LibraryError](https://docs.rs/linux-memory/latest/linux_memory/enum.LibraryError.html).
 
 ```rust
@@ -30,7 +28,7 @@ fn main() {
 }
 ```
 
-That's not all, you should continue, making your prototypes yourself by reading the [documentation](https://docs.rs/linux-memory/latest/linux_memory/).
+That's not all, you should continue, making your prototypes yourself by reading this documentation.
 
 ## Contributing
 1. No LLM-generated contributions. (including code, documentation, and text)
