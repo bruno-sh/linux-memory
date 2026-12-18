@@ -40,7 +40,7 @@ impl Process {
             file: file,
         };
 
-        return Ok(process);
+        Ok(process)
     }
 
     /// Returns the first process with the provided name.
