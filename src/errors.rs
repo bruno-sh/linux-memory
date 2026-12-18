@@ -1,3 +1,4 @@
+/// Contains all library errors
 #[derive(Debug)]
 pub enum LibraryError {
     /// Process was not found in the virtual filesystem
