@@ -1,5 +1,4 @@
 #![cfg(target_os = "linux")]
-#![deny(unsafe_code)]
 
 /*!
 # linux-memory
