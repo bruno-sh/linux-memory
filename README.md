@@ -1,28 +1,61 @@
 # linux-memory
-A minimalist and simple library focused on memory writing/reading on Linux processes.
+A minimalist library focused on memory writing/reading on Linux processes.
 
 > [!IMPORTANT]
 > This library is considered complete for me, but it will continue to receive maintenance and new features that I find necessary or at least minimally interesting.
 
-## Getting Started
-The best way to start is to follow this step-by-step example.
-The demo example I'm going to use here is a program that gets a process handler with the process name and gets a specified module address and then prints that module address.
+## Features
 
-> [!WARNING]
-> It is not recommended to use unwrap in your actual code, you may need/want to deal with errors with [LibraryError](https://docs.rs/linux-memory/latest/linux_memory/enum.LibraryError.html).
+<details>
+<summary> Writing to other processes' memory </summary>
+
+### Example:
 
 ```rust
-use linux_memory::Process; // imports the process struct
+use linux_memory::{Process, LibraryError};
 
 fn main() {
-    let example = Process::with_name("example.x86_64").unwrap(); // gets the process hander
-    let address = example.module("module.so").unwrap(); // gets the module's address
-
-    println!("The 'module.so' address is: {address}"); // prints the module address
+    let mut process = Process::with_name("example.x86_64").unwrap();
+    process.write(0x1A, 0xFFFFFF).unwrap();
 }
 ```
+</details>
 
-That's not all, you should continue, making your prototypes yourself by reading the [documentation](https://docs.rs/linux-memory/latest/linux_memory/).
+<details>
+<summary> Reading other processes' memory </summary>
+
+### Example:
+
+```rust
+use linux_memory::{Process, LibraryError};
+
+fn main() {
+    let mut process = Process::with_name("example.x86_64").unwrap();
+    let value: i32 = process.read(0xFFFFFF).unwrap();
+    
+    println("The provided value is: {value}");
+}
+```
+</details>
+
+<details>
+<summary> Getting other processes' module address </summary>
+
+### Example:
+
+```rust
+use linux_memory::Process;
+
+fn main() {
+    let example = Process::with_name("example.x86_64").unwrap();
+    let address = example.module("module.so").unwrap();
+    
+    println!("The 'module.so' address is: {address}");
+ ```
+</details>
+<br>
+
+See more about the features at the [documentation](https://docs.rs/linux-memory/latest/linux_memory/).
 
 ## Contributing
 1. No LLM-generated contributions. (including code, documentation, and text)
