@@ -1,13 +1,8 @@
 # linux-memory
-A minimalist and simple library focused on memory management for Linux processes.
-
-## Installation
+A minimalist and simple library focused on memory writing/reading on Linux processes.
 
 > [!IMPORTANT]
 > This library is considered complete for me, but it will continue to receive maintenance and new features that I find necessary or at least minimally interesting.
-
-You can use the package manager [Cargo](https://doc.rust-lang.org/cargo/) to install [linux-memory](https://github.com/bruno-sh/linux-memory).
-You can also copy the newest version number from [crates.io](https://crates.io/crates/linux-memory) and paste into your Cargo.toml file.
 
 ## Getting Started
 The best way to start is to follow this step-by-step example.
