@@ -2,7 +2,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 
-use crate::LibraryError;
+use crate::{LibraryError, Primitive};
 
 /// Contains process path and the memory file descriptor
 pub struct Process {
@@ -135,7 +135,7 @@ impl Process {
     /// let mut process = Process::with_name("example.x86_64")?;
     /// process.write(0x1A, 0xFFFFFF)?;
     /// ```
-    pub fn write<T: Default + Copy>(&mut self, value: T, address: u64) -> Result<(), LibraryError> {
+    pub fn write<T: Primitive>(&mut self, value: T, address: u64) -> Result<(), LibraryError> {
         let mut value: T = value;
         let slice = unsafe {
             std::slice::from_raw_parts_mut(&mut value as *mut T as *mut u8, size_of::<T>())
@@ -154,7 +154,7 @@ impl Process {
     /// let mut process = Process::with_name("example.x86_64")?;
     /// let value: i32 = process.read(0xFFFFFF)?;
     /// ```
-    pub fn read<T: Default + Copy>(&mut self, address: u64) -> Result<T, LibraryError> {
+    pub fn read<T: Default + Primitive>(&mut self, address: u64) -> Result<T, LibraryError> {
         let mut buf: T = Default::default();
         let slice = unsafe {
             std::slice::from_raw_parts_mut(&mut buf as *mut T as *mut u8, size_of::<T>())
